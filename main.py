@@ -1,7 +1,52 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
+tasks = [
+    {
+        "id": 1,
+        "title": "Study DSA",
+        "done": False
+    },
+    {
+        "id": 2,
+        "title": "Exercise",
+        "done": True
+    },
+    {
+        "id": 3,
+        "title": "Read Book",
+        "done": False
+    }
+]
+
+
 @app.get("/")
-def home():
-    return {"message": "Hello World"}
+def root():
+    return {
+        "name": "Task API",
+        "version": "1.0",
+        "endpoints": ["/tasks"]
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok"
+    }
+
+@app.get("/tasks")
+def get_tasks():
+    return tasks
+
+@app.get("/tasks/{task_id}")
+def get_task(task_id: int):
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+
+    raise HTTPException(
+        status_code=404,
+        detail="Task not found"
+    )
