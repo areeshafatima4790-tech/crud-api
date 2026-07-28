@@ -15,7 +15,13 @@ tasks = {
 
 @app.get("/")
 def home():
-    return {"message": "Hello World"}
+    return {
+        "name": "Task API",
+        "version": "1.0",
+        "endpoints": [
+            "/tasks"
+        ]
+    }
 
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
@@ -46,3 +52,26 @@ def delete_task(task_id: int):
 
     deleted_task = tasks.pop(task_id)
     return deleted_task
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.get("/tasks")
+def get_tasks():
+    return list(tasks.values())
+
+from fastapi import FastAPI, HTTPException, status
+
+@app.post("/tasks", status_code=status.HTTP_201_CREATED)
+def create_task(task: Task):
+    new_id = max(tasks.keys()) + 1 if tasks else 1
+
+    new_task = {
+        "id": new_id,
+        "title": task.title,
+        "done": task.done
+    }
+
+    tasks[new_id] = new_task
+    return new_task
